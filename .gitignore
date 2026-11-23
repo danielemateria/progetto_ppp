@@ -1,0 +1,16 @@
+**/.DS_Store
+**/*.bbl
+**/*.blg
+**/*.aux
+**/*.fls
+**/*.fdb_latexmk
+**/*.log
+relazione/main.out
+relazione/main.synctex.gz
+splncs04.bst
+.venv
+.claude
+sim_cluster/home/student/.cache
+sim_cluster/home/student/.ssh
+sim_cluster/home/student/.bash_history
+sim_cluster/home/student/.lesshst
