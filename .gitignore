@@ -14,3 +14,8 @@ splncs04.bst
 .vscode
 relazione/
 sim_cluster/
+# eseguibili compilati nella cartella principale
+/wave_seq
+/wave_seq_inefficient
+/wave_mpi
+/wave_hybrid
