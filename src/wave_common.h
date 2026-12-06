@@ -11,9 +11,10 @@ static inline void update_row(double *restrict u_new, const double *restrict u_c
                               const double *restrict u_old, int i, int N) {
     for(int j = 1; j < N - 1; ++j) {
         int idx = IDX(i,j,N);
-        u_new[idx] = 2 * u_curr[idx] - u_old[idx]
+        double curr = u_curr[idx];
+        u_new[idx] = 2 * curr - u_old[idx]
           + 0.16 * (u_curr[IDX(i+1, j, N)] + u_curr[IDX(i-1,j,N)] + u_curr[IDX(i,j+1,N)] + u_curr[IDX(i,j-1,N)]
-          - 4 * u_curr[idx]);
+          - 4 * curr);
     }
 }
 

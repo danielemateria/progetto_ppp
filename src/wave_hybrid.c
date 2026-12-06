@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include <assert.h>
 #include <math.h>
 #include <mpi.h>
@@ -16,11 +15,12 @@ void initialize_local_rows(double *u_curr, double *u_old, double *u_new, int N, 
     #pragma omp parallel for schedule(static)
     for(int i = 0; i <= lrows + 1; ++i) {
         for(int j = 0; j < N; ++j) {
-            u_old[IDX(i, j, N)] = u_curr[IDX(i, j, N)] = u_new[IDX(i, j, N)] = 0.0;
+            int idx = IDX(i, j, N);
+            u_old[idx] = u_curr[idx] = u_new[idx] = 0.0;
         }
     }
 
-    // il quadrato tocca poche righe gia' mappate dall'azzeramento: basta un ciclo seriale
+    // il quadrato tocca poche righe: basta un ciclo seriale
     int side = 2 * (N/20);
     int r0 = (N - side) / 2;
 
@@ -28,7 +28,8 @@ void initialize_local_rows(double *u_curr, double *u_old, double *u_new, int N, 
         int g = rank * lrows + (i - 1);
         if(g >= r0 && g < r0 + side) {
             for(int j = r0; j < r0 + side; ++j) {
-                u_curr[IDX(i, j, N)] = u_old[IDX(i, j, N)] = 1.0;
+                int idx = IDX(i, j, N);
+                u_curr[idx] = u_old[idx] = 1.0;
             }
         }
     }
@@ -125,11 +126,12 @@ int main(int argc, char* argv[]) {
         if(step % L2_EVERY == 0) {
             double local = 0, global;
             // ogni thread accumula le proprie righe in una copia privata di local, che reduction
-            // somma al termine della regione; l'Allreduce resta fuori, eseguita dal solo master
+            // somma al termine della regione. MPI_Allreduce resta fuori, eseguita dal solo master
             #pragma omp parallel for schedule(static) reduction(+:local)
             for(int i = 1; i <= lrows; ++i) {
                 for(int j = 0; j < N; ++j) {
-                    local += u_curr[IDX(i, j, N)] * u_curr[IDX(i, j, N)];
+                    double curr = u_curr[IDX(i, j, N)];
+                    local += curr * curr;
                 }
             }
 

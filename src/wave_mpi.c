@@ -1,6 +1,5 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <time.h>
 #include <assert.h>
 #include <math.h>
 #include <mpi.h>
@@ -22,7 +21,8 @@ void initialize_local_rows(double *u_curr, double *u_old, double *u_new, int N, 
         int g = rank * lrows + (i - 1);
         if(g >= r0 && g < r0 + side) {
             for(int j = r0; j < r0 + side; ++j) {
-                u_curr[IDX(i, j, N)] = u_old[IDX(i, j, N)] = 1.0;
+                int idx = IDX(i, j, N);
+                u_curr[idx] = u_old[idx] = 1.0;
             }
         }
     }
@@ -101,7 +101,8 @@ int main(int argc, char* argv[]) {
             double local = 0, global;
             for(int i = 1; i <= lrows; ++i) {
                 for(int j = 0; j < N; ++j) {
-                    local += u_curr[IDX(i, j, N)] * u_curr[IDX(i, j, N)];
+                    double curr = u_curr[IDX(i, j, N)];
+                    local += curr * curr;
                 }
             }
 

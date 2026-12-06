@@ -34,7 +34,8 @@ double l2_norm(double *u_curr, int N) {
     int grid_size = N*N;
     double sum = 0;
     for(int i = 0; i < grid_size; ++i) {
-        sum += (u_curr[i] * u_curr[i]);
+        double curr = u_curr[i];
+        sum += (curr * curr);
     }
     return sqrt(sum);
 }
