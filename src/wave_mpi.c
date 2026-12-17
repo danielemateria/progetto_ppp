@@ -6,9 +6,6 @@
 #include "wave_common.h"
 
 // azzera i tre array e pone a 1.0 la parte del quadrato iniziale che cade nelle righe di questo rank.
-// Gli array sono allocati con malloc, quindi l'azzeramento esplicito e' necessario: colonne 0 e N-1,
-// righe di bordo globale e ghost dei rank ai bordi (che con MPI_PROC_NULL non ricevono nulla) non
-// vengono mai scritte e devono valere zero.
 void initialize_local_rows(double *u_curr, double *u_old, double *u_new, int N, int lrows, int rank) {
     for(int k = 0; k < (lrows + 2) * N; ++k) {
         u_old[k] = u_curr[k] = u_new[k] = 0.0;
@@ -50,7 +47,7 @@ int main(int argc, char* argv[]) {
         printf("Wave versione MPI con N=%d e nsteps=%d\nCi sono %d processi.\n", N, nsteps, size);
     }
     
-    // malloc non inizializza la memoria: l'azzeramento avviene in initialize_local_rows
+    // malloc non inizializza la memoria, l'inizializzazione avviene in initialize_local_rows
     double *u_old = (double*) malloc((lrows + 2) * N * sizeof(double));
     double *u_curr = (double*) malloc((lrows + 2) * N * sizeof(double));
     double *u_new = (double*) malloc((lrows + 2) * N * sizeof(double));

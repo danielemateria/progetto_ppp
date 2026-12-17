@@ -7,9 +7,6 @@
 #include "wave_common.h"
 
 // azzera i tre array e pone a 1.0 la parte del quadrato iniziale che cade nelle righe di questo rank.
-// Gli array sono allocati con malloc, quindi l'azzeramento esplicito e' necessario: colonne 0 e N-1,
-// righe di bordo globale e ghost dei rank ai bordi (che con MPI_PROC_NULL non ricevono nulla) non
-// vengono mai scritte e devono valere zero.
 void initialize_local_rows(double *u_curr, double *u_old, double *u_new, int N, int lrows, int rank) {
     // Azzeramento parallelo per righe con schedule(static), come il ciclo principale
     #pragma omp parallel for schedule(static)
@@ -66,8 +63,7 @@ int main(int argc, char* argv[]) {
     }
     
     // malloc e non calloc: con calloc non si controlla quale thread tocca per primo le pagine
-    // (le azzera il thread master o, per blocchi grandi, il kernel quando vengono lette);
-    // con malloc il primo accesso e' l'azzeramento parallelo in initialize_local_rows
+    // con malloc il primo accesso è l'azzeramento parallelo in initialize_local_rows
     double *u_old = (double*) malloc((lrows + 2) * N * sizeof(double));
     double *u_curr = (double*) malloc((lrows + 2) * N * sizeof(double));
     double *u_new = (double*) malloc((lrows + 2) * N * sizeof(double));
@@ -76,7 +72,8 @@ int main(int argc, char* argv[]) {
     initialize_local_rows(u_curr, u_old, u_new, N, lrows, rank);
 
     /* up e down non sono definiti ai bordi globali */
-    /* quindi i rank 0 e size - 1 avranno MPI_PROC_NULL al posto di up e down, rispettivamente */    int up = rank > 0 ? rank - 1 : MPI_PROC_NULL;
+    /* quindi i rank 0 e size - 1 avranno MPI_PROC_NULL al posto di up e down, rispettivamente */    
+    int up = rank > 0 ? rank - 1 : MPI_PROC_NULL;
     int down = rank < size - 1 ? rank + 1 : MPI_PROC_NULL;
 
     /* il bordo globale non si aggiorna */
@@ -102,8 +99,8 @@ int main(int argc, char* argv[]) {
         MPI_Isend(&u_curr[IDX(lrows, 0, N)],     N, MPI_DOUBLE, down, 1, MPI_COMM_WORLD, &requests[3]);  /* riga lrows -> sotto */
 
         // righe interne: non leggono le ghost, si calcolano mentre i messaggi sono in transito.
-        // schedule(static): ogni riga costa uguale, quindi blocchi fissi decisi in anticipo
-        // bilanciano il carico senza l'overhead di un'assegnazione dinamica
+        // con schedule(static) ogni riga costa uguale, dato il problema il carico è già bilanciato
+        // e non abbiamo bisogno di introdurre l'overhead di un'assegnazione dinamica
         #pragma omp parallel for schedule(static)
         for(int i = inner_first; i <= inner_last; ++i) {
             update_row(u_new, u_curr, u_old, i, N);
@@ -113,7 +110,7 @@ int main(int argc, char* argv[]) {
         MPI_Waitall(4, requests, MPI_STATUSES_IGNORE);
         time_wait += (MPI_Wtime() - tw_start) * 1e3;
 
-        // righe di confine locali (1 e lrows): leggono le ghost, solo dopo Waitall
+        // righe di confine locali (1 e lrows)
         if(first == 1) update_row(u_new, u_curr, u_old, 1, N);
         if(last == lrows) update_row(u_new, u_curr, u_old, lrows, N);
 
