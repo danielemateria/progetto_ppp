@@ -99,8 +99,8 @@ int main(int argc, char* argv[]) {
         MPI_Isend(&u_curr[IDX(lrows, 0, N)],     N, MPI_DOUBLE, down, 1, MPI_COMM_WORLD, &requests[3]);  /* riga lrows -> sotto */
 
         // righe interne: non leggono le ghost, si calcolano mentre i messaggi sono in transito.
-        // con schedule(static) ogni riga costa uguale, dato il problema il carico è già bilanciato
-        // e non abbiamo bisogno di introdurre l'overhead di un'assegnazione dinamica
+        // ogni riga costa uguale, quindi con schedule(static) il carico è già bilanciato
+        // e non serve l'overhead di un'assegnazione dinamica
         #pragma omp parallel for schedule(static)
         for(int i = inner_first; i <= inner_last; ++i) {
             update_row(u_new, u_curr, u_old, i, N);
